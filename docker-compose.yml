@@ -18,6 +18,16 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
-
+  redis:
+    image: redis:8
+  worker:
+    build: .
+    command: ["uv", "run", "--no-dev", "rq", "worker", "--with-scheduler", "--url", "redis://redis:6379"]
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    depends_on:
+      - db
+      - redis
 volumes:
   postgres_data:
