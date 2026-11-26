@@ -1,11 +1,25 @@
 # routers/applications.py
 from fastapi import APIRouter, Query, status
-from app.schemas import ApplicationCreate, ApplicationPage, ApplicationRead, ApplicationStatus, ApplicationUpdate
+from app.queue import QueueDep
+from app.schemas import ApplicationCreate, ApplicationPage, ApplicationRead, ApplicationStatus, ApplicationUpdate, ReminderCreate, ReminderRead
 from app.services import application_service as service
 from app.database import DbDep
 from app.dependencies import CurrentUser
+from datetime import timedelta, datetime, timezone
+from app.tasks import send_reminder
 
 router = APIRouter(prefix="/applications", tags=["applications"])
+
+
+@router.post("/{application_id}/reminders", status_code=status.HTTP_202_ACCEPTED, response_model=ReminderRead)
+def create_reminder(application_id: int, data: ReminderCreate,
+                    db: DbDep, user: CurrentUser, queue: QueueDep):
+    service.get_application(application_id, user.id, db) # raises 404 if missing or not owned
+
+    delay = timedelta(days=data.days)
+    remind_at = datetime.now(timezone.utc) + delay
+    job = queue.enqueue_in(delay, send_reminder, application_id)
+    return {"job_id": job.id, "remind_at": remind_at}
 
 
 @router.get("/{application_id}", response_model=ApplicationRead)

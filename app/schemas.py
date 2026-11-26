@@ -68,3 +68,10 @@ class UserRead(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+
+class ReminderCreate(BaseModel):
+    days: int = Field(ge=1, le=30)
+
+class ReminderRead(BaseModel):
+    job_id: str
+    remind_at: datetime
