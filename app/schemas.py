@@ -70,7 +70,7 @@ class Token(BaseModel):
     token_type: str
 
 class ReminderCreate(BaseModel):
-    days: int = Field(ge=1, le=30)
+    days: int = Field(ge=1, le=100)
 
 class ReminderRead(BaseModel):
     job_id: str
