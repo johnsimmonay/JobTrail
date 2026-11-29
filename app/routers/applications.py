@@ -7,9 +7,10 @@ from app.database import DbDep
 from app.dependencies import CurrentUser
 from datetime import timedelta, datetime, timezone
 from app.tasks import send_reminder
+import logging
 
 router = APIRouter(prefix="/applications", tags=["applications"])
-
+logger = logging.getLogger(__name__)
 
 @router.post("/{application_id}/reminders", status_code=status.HTTP_202_ACCEPTED, response_model=ReminderRead)
 def create_reminder(application_id: int, data: ReminderCreate,
@@ -19,6 +20,8 @@ def create_reminder(application_id: int, data: ReminderCreate,
     delay = timedelta(days=data.days)
     remind_at = datetime.now(timezone.utc) + delay
     job = queue.enqueue_in(delay, send_reminder, application_id)
+    logger.info("Reminder Scheduled application_id=%s user_id=%s job_id=%s remind_at=%s", application_id, user.id, job.id, remind_at)
+
     return {"job_id": job.id, "remind_at": remind_at}
 
 
