@@ -1,12 +1,33 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from .routers import applications, auth
 from app.logging_config import setup_logging
+import logging
+import time
+
 app = FastAPI(title="JobTrail")
 
 app.include_router(applications.router)
 app.include_router(auth.router)
 
 setup_logging()
+logger = logging.getLogger(__name__)
+
+@app.middleware("http")
+async def request_logging(request: Request, call_next):
+    start_time = time.perf_counter()
+
+    try:
+        response = await call_next(request)
+    except Exception:
+        duration_ms = (time.perf_counter() - start_time) * 1000
+        logger.exception("Exception reached method=%s path=%s duration_ms=%.2f", request.method, request.url.path, duration_ms)
+        raise
+
+    duration_ms = (time.perf_counter() - start_time) * 1000
+    logger.info("method=%s path=%s status=%s duration_ms=%.2f", request.method, request.url.path, response.status_code, duration_ms)
+
+    return response
+
 
 @app.get("/health")
 def health():
