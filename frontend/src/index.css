@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens.
+  The look is a quiet "ledger": warm stone neutrals, one dark ink colour for
+  primary actions, and colour reserved for meaning (the four statuses).
+  IBM Plex Mono is used only for dates and counts, so numbers line up.
+*/
+@theme {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    @apply bg-stone-50 text-stone-900 antialiased;
+  }
+
+  body {
+    @apply min-h-dvh font-sans text-[15px] leading-relaxed;
+  }
+
+  /* One visible focus style for every interactive element (keyboard users). */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-stone-900;
+  }
+}
