@@ -27,7 +27,7 @@ def list_apps(client, headers, **params):
 def test_list_empty_uses_defaults(client, auth_headers):
     data = list_apps(client, auth_headers)
 
-    assert data == {"items": [], "total": 0, "limit": 20, "offset": 0}
+    assert data == {"items": [], "total": 0, "limit": 200, "offset": 0}
 
 
 # ---------- status filter ----------
