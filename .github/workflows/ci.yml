@@ -5,6 +5,12 @@ on: [push, pull_request]          # when to run
 jobs:
   test:                           # one job, named "test"
     runs-on: ubuntu-latest        # a fresh Linux machine from GitHub
+    env:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: jobtrail
+      POSTGRES_TEST_DB: jobtrail_test
+      SECRET_KEY: ci-only-not-a-real-secret
     steps:
       - uses: actions/checkout@v4          # download your code onto it
       - uses: astral-sh/setup-uv@v6        # install uv
