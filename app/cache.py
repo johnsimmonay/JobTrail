@@ -6,7 +6,7 @@ from redis import Redis
 def get_cache():
     return redis_conn
 
-CacheDep = Annotated[Redis, Depends(get_cache)]
+CacheDep = Annotated[Redis | None, Depends(get_cache)]
 
 def build_list_key(user_id, version, status, q, limit, offset) -> str:
     status_str = status.value if status is not None else ""
@@ -22,5 +22,7 @@ def get_list_version(cache: Redis, user_id) -> int:
     return int(ver)
 
 def bump_list_version(cache: Redis, user_id) -> None:
+    if cache is None:
+        return
     cache.incr(version_key(user_id=user_id), 1)
     
