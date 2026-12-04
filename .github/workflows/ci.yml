@@ -1,6 +1,10 @@
 name: CI
 
-on: [push, pull_request]          # when to run
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
 
 jobs:
   test:                           # one job, named "test"
