@@ -6,7 +6,7 @@ from redis import Redis
 def get_cache():
     return redis_conn
 
-CacheDep = Annotated[Redis, Depends(get_cache)]
+CacheDep = Annotated[Redis | None, Depends(get_cache)]
 
 def build_list_key(user_id, version, status, q, limit, offset) -> str:
     status_str = status.value if status is not None else ""

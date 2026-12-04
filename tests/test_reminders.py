@@ -28,6 +28,27 @@ def fake_queue():
     finally:
         app.dependency_overrides.pop(get_queue, None)
 
+@pytest.fixture
+def queue_is_none():
+    q = FakeQueue()
+    app.dependency_overrides[get_queue] = lambda: None
+
+    try:
+        yield q
+    finally:
+        app.dependency_overrides.pop(get_queue, None)
+
+def test_create_reminder_queue_is_none(client, auth_headers, queue_is_none, sample_application):
+    application_id = sample_application["id"]
+    reminder = client.post(
+        f"/applications/{application_id}/reminders",
+        headers=auth_headers,
+        json={"days": 7},
+    )
+
+    assert reminder.status_code == 503
+    assert reminder.json()["detail"] == "Reminders are not available right now"
+
 
 def test_create_reminder(client, auth_headers, fake_queue, sample_application):
     application_id = sample_application["id"]
