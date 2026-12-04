@@ -36,5 +36,5 @@ DATABASE_TEST_URL = URL.create(
     password=os.environ["POSTGRES_PASSWORD"],
     host=os.getenv("POSTGRES_HOST", "localhost"),
     port=int(os.getenv("POSTGRES_PORT", "5432")),
-    database=os.getenv("POSTGRES_TEST_DB", "jobtrail-test"),
+    database=os.getenv("POSTGRES_TEST_DB", "jobtrail_test"),
 )
