@@ -1,4 +1,10 @@
 # Copy any other required fields from the payload in test_applications.py
+import pytest
+
+from app.main import app
+from app.cache import get_cache
+
+
 NEW_APP = {"company_name": "Cache Corp", "job_title": "Backend Engineer"}
 
 
@@ -64,3 +70,23 @@ def test_other_users_write_does_not_bump_my_version(client, auth_headers, auth_h
     after = {k: v for k, v in fake_cache.storage.items() if k.endswith(":version")}
     changed = [k for k in after if after[k] != before.get(k)]
     assert len(changed) == 1  # only user B's counter moved
+
+
+@pytest.fixture
+def no_cache():
+    app.dependency_overrides[get_cache] = lambda: None
+    yield
+
+
+def test_app_works_without_cache(client, auth_headers, no_cache):
+    r = client.post("/applications", headers=auth_headers, json=NEW_APP)
+    assert r.status_code == 201
+    app_id = r.json()["id"]
+
+    r = client.patch(f"/applications/{app_id}", headers=auth_headers, json={"job_title": "New"})
+    assert r.status_code == 200
+
+    assert list_apps(client, auth_headers)["total"] == 1
+
+    r = client.delete(f"/applications/{app_id}", headers=auth_headers)
+    assert r.status_code == 204

@@ -30,11 +30,10 @@ def fake_queue():
 
 @pytest.fixture
 def queue_is_none():
-    q = FakeQueue()
     app.dependency_overrides[get_queue] = lambda: None
 
     try:
-        yield q
+        yield 
     finally:
         app.dependency_overrides.pop(get_queue, None)
 

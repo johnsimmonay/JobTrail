@@ -22,5 +22,5 @@ def get_list_version(cache: Redis, user_id) -> int:
     return int(ver)
 
 def bump_list_version(cache: Redis, user_id) -> None:
-    cache.incr(version_key(user_id=user_id), 1)
+    cache.incr(version_key(user_id=user_id), 1) if cache else None
     
