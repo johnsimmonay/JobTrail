@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+
+@layer base {
+  html {
+    @apply bg-stone-50 text-stone-900 antialiased;
+  }
+
+  body {
+    @apply min-h-dvh text-[15px] leading-relaxed;
+  }
+
+  /* One visible focus style for every interactive element (keyboard users). */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-stone-900;
+  }
+}
