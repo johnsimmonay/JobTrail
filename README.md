@@ -122,6 +122,7 @@ Settings are read from environment variables (or a `.env` file).
 | `REDIS_URL` | no | unset | Turns on caching and reminders (Compose sets it) |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | no | `30` | Token lifetime |
 | `LOG_LEVEL` | no | `INFO` | Log level |
+| `CORS_ORIGINS` | no | `http://localhost:5173` | Comma-separated origins allowed to call the API from a browser |
 
 ## Running locally
 
