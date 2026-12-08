@@ -77,10 +77,10 @@ export function useDeleteApplication() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => deleteApplication(id),
-    onSuccess: (_data, id) => {
-      queryClient.removeQueries({ queryKey: applicationKeys.detail(id) })
-      return queryClient.invalidateQueries({ queryKey: ['applications', 'list'] })
-    },
+    // The detail query is removed by the page after it navigates away.
+    // Removing it here, while the detail page is still on screen, makes
+    // React Query fetch it again and get a 404 for the deleted row.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['applications', 'list'] }),
   })
 }
 

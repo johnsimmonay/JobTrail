@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
@@ -7,13 +8,19 @@ import { ReminderForm } from '../components/ReminderForm'
 import { EmptyState, ErrorState, SkeletonRows } from '../components/States'
 import { buttonClass, STATUS_DOT } from '../lib/styles'
 import { Alert, Button } from '../components/ui'
-import { useApplication, useDeleteApplication, useUpdateApplication } from '../hooks/useApplications'
+import {
+  applicationKeys,
+  useApplication,
+  useDeleteApplication,
+  useUpdateApplication,
+} from '../hooks/useApplications'
 import { formatDate, formatDateTime, hostname, SOURCE_LABELS, STATUS_LABELS } from '../lib/format'
 
 export function ApplicationDetailPage() {
   // URL params are always strings: "/applications/12" gives { id: "12" }.
   const id = Number(useParams().id)
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const applicationQuery = useApplication(id)
   const updateMutation = useUpdateApplication(id)
   const deleteMutation = useDeleteApplication()
@@ -44,6 +51,8 @@ export function ApplicationDetailPage() {
   async function handleDelete() {
     await deleteMutation.mutateAsync(id)
     navigate('/applications', { replace: true })
+    // Only now, with the page leaving, drop the deleted application from the cache.
+    queryClient.removeQueries({ queryKey: applicationKeys.detail(id) })
   }
 
   return (
