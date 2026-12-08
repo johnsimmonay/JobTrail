@@ -6,7 +6,7 @@ from app.database import get_db
 from app.main import app
 from app.models import Base
 from app.config import DATABASE_TEST_URL
-
+from app.cache import get_cache
 
 test_engine = create_engine(DATABASE_TEST_URL)
 
@@ -22,6 +22,37 @@ def override_get_db():
         yield db
     finally:
         db.close()
+
+
+class FakeCache:
+    def __init__(self):
+        self.storage = {}
+
+    def get(self, key):
+        if key in self.storage:
+            return self.storage[key]
+        return None
+
+    def set(self, key, value, ex=None):
+        self.storage[key] = value
+
+    def incr(self, key, amount=1):
+        if key not in self.storage:
+            self.storage[key] = 0
+        self.storage[key] += amount
+        return self.storage[key]
+
+
+@pytest.fixture(autouse=True)
+def fake_cache():
+    cache = FakeCache()
+
+    app.dependency_overrides[get_cache] = lambda: cache
+
+    try:
+        yield cache
+    finally:
+        app.dependency_overrides.pop(get_cache, None)
 
 
 def make_auth_headers(client, email: str, password: str) -> dict:
