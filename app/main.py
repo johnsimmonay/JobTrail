@@ -13,6 +13,9 @@ app.include_router(auth.router)
 
 setup_logging()
 logger = logging.getLogger(__name__)
+# Logged once at startup: a typo in the CORS_ORIGINS variable name would otherwise
+# fall back to the default silently, and every browser request would be blocked.
+logger.info("CORS allowed origins=%s", CORS_ORIGINS)
 
 app.add_middleware(
     CORSMiddleware,

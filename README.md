@@ -2,13 +2,14 @@
 
 # JobTrail
 
-A REST API for tracking your online job applications.
+A REST API for tracking your online job applications, with a React web app on top.
 
 ## Live demo
 
-https://jobtrail-vbed.onrender.com/docs
+- **Web app:** https://jobtrail-1-4zhl.onrender.com (register an account to try it)
+- **API docs:** https://jobtrail-vbed.onrender.com/docs
 
-The free-tier server sleeps when idle, so the first request can take up to a minute.
+The free-tier API sleeps when idle, so the first request can take up to a minute.
 Reminders are disabled in the demo (they return `503`).
 
 ## Features
@@ -19,7 +20,8 @@ Reminders are disabled in the demo (they return `503`).
 - Search by company or job title, filter by status, with pagination
 - Schedule a follow-up reminder for an application (the worker currently logs the reminder; no email is sent)
 - List results are cached in Redis with versioned invalidation. Turned off in the live demo; the app keeps working without Redis.
-- Continuous integration with GitHub Actions: the full pytest suite runs on every pull request and every push to `main`
+- A React web app (`frontend/`) for everything above: log in, list, search, add, edit and delete applications
+- Continuous integration with GitHub Actions: the full pytest suite and the frontend checks run on every pull request and every push to `main`
 
 ## Tech stack
 - **API:** FastAPI, with Pydantic validation and dependency injection
@@ -29,8 +31,9 @@ Reminders are disabled in the demo (they return `503`).
 - **Cache/queue:** Redis and RQ (local only, to keep hosting free)
 - **Containers:** Docker and Docker Compose
 - **Testing:** pytest, against a separate test database
+- **Frontend:** React + TypeScript (Vite, TanStack Query, Tailwind), built with AI assistance; see `frontend/README.md`
 - **CI:** GitHub Actions
-- **Deployment:** Render (API) and Neon (PostgreSQL), both on free tiers
+- **Deployment:** Render (API and static web app) and Neon (PostgreSQL), all on free tiers
 
 ## API overview
 
@@ -70,7 +73,8 @@ curl "$BASE/applications?q=acme&status=applied" -H "Authorization: Bearer $TOKEN
 
 ```mermaid
 flowchart LR
-    client[Client<br/>browser or /docs] -->|HTTPS + JWT| api[FastAPI API]
+    web[React web app<br/>static site] -->|HTTPS + JWT, CORS| api[FastAPI API]
+    docs[/docs or curl/] -->|HTTPS + JWT| api
     api -->|SQLAlchemy| db[(PostgreSQL)]
     api -->|list cache| redis[(Redis<br/>local only)]
     api -->|enqueue reminder| redis
@@ -78,7 +82,7 @@ flowchart LR
     worker -->|loads application| db
 ```
 
-In the live demo only the API and PostgreSQL run; Redis and the worker run locally with Docker Compose.
+In the live demo only the web app, the API and PostgreSQL run; Redis and the worker run locally with Docker Compose.
 
 ## Design decisions
 
@@ -141,6 +145,14 @@ docker compose exec api uv run --no-dev alembic upgrade head
 Open http://localhost:8000/docs. Compose starts the API, PostgreSQL, Redis and the
 reminder worker, so caching and reminders work locally.
 
+To run the web app too (Node 20.19 or newer):
+
+```bash
+cd frontend
+npm install
+npm run dev                 # http://localhost:5173, forwards /api to the API on :8000
+```
+
 ### Running tests
 
 Tests use a separate database. Create it once (use the user and test DB name from your `.env`):
@@ -155,6 +167,9 @@ Redis is not needed for tests: the cache and queue are replaced with fakes.
 ## Deployment
 
 - **API:** Render free web service, built from the `Dockerfile`, redeploys on every push to `main`.
+- **Web app:** Render static site from `frontend/` (build `npm ci && npm run build`, publish `dist`),
+  with `VITE_API_URL` set to the API's URL at build time and a `/*` → `/index.html` rewrite so
+  page refreshes work. The API's `CORS_ORIGINS` must list the web app's URL.
 - **Database:** Neon PostgreSQL (free tier), connected over SSL (`POSTGRES_SSLMODE=require`).
 - **Migrations:** run manually from a local checkout. Set `POSTGRES_HOST`, `POSTGRES_USER`,
   `POSTGRES_PASSWORD`, `POSTGRES_DB` and `POSTGRES_SSLMODE=require` to the Neon values, then run
