@@ -28,6 +28,12 @@ class Application(Base):
             "status IN ('applied', 'interview', 'offer', 'rejected')",
             name="applications_status_check",
         ),
+        Index(
+            "ix_applications_user_id_applied_date_id",
+            "user_id",
+            text("applied_date DESC"),
+            text("id DESC"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(
