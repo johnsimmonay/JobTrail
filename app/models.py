@@ -28,6 +28,14 @@ class Application(Base):
             "status IN ('applied', 'interview', 'offer', 'rejected')",
             name="applications_status_check",
         ),
+        # Serves GET /applications: filter by user, newest first. Postgres can read
+        # the first page straight from the index instead of sorting every row.
+        Index(
+            "ix_applications_user_id_applied_date_id",
+            "user_id",
+            text("applied_date DESC"),
+            text("id DESC"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(

@@ -6,3 +6,4 @@ NOTES.MD
 .vscode/
 /graphify-out
 .env.neon
+perf/results/
